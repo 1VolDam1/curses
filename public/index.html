@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RealTime Chat - Курсовой проект</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../public/style.css">
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    <!-- Уведомления -->
+    <div id="notifications" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Экран авторизации -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <!-- Логотип -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mb-4">
+                    <i class="fas fa-comments text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                    RealTime Chat
+                </h1>
+                <p class="text-slate-400 mt-2">Мгновенные сообщения в реальном времени</p>
+            </div>
+
+            <!-- Табы -->
+            <div class="flex mb-6 bg-slate-800 rounded-xl p-1">
+                <button id="loginTab" onclick="switchAuthTab('login')" 
+                    class="flex-1 py-2.5 rounded-lg font-medium transition-all bg-blue-600 text-white">
+                    Вход
+                </button>
+                <button id="registerTab" onclick="switchAuthTab('register')" 
+                    class="flex-1 py-2.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white">
+                    Регистрация
+                </button>
+            </div>
+
+            <!-- Форма входа -->
+            <form id="loginForm" class="space-y-4" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="loginEmail" required
+                            class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            placeholder="your@email.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Пароль</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="loginPassword" required minlength="6"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            placeholder="••••••••">
+                    </div>
+                </div>
+                <button type="submit" 
+                    class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 py-3 rounded-xl font-semibold transition-all transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Войти
+                </button>
+            </form>
+
+            <!-- Форма регистрации -->
+            <form id="registerForm" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Имя пользователя</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="registerName" required minlength="2"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            placeholder="Ваше имя">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="registerEmail" required
+                            class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            placeholder="your@email.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Пароль</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="registerPassword" required minlength="6"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            placeholder="Минимум 6 символов">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Подтверждение пароля</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="registerPasswordConfirm" required minlength="6"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            placeholder="Повторите пароль">
+                    </div>
+                </div>
+                <button type="submit" 
+                    class="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 py-3 rounded-xl font-semibold transition-all transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fas fa-user-plus"></i>
+                    Зарегистрироваться
+                </button>
+            </form>
+
+            <!-- Демо режим -->
+            <div class="mt-6 text-center">
+                <p class="text-slate-500 text-sm mb-3">Или попробуйте демо-режим</p>
+                <button onclick="enterDemoMode()" 
+                    class="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+                    <i class="fas fa-play-circle mr-1"></i>
+                    Войти как гость
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основное приложение чата -->
+    <div id="chatApp" class="hidden">
+        <!-- Заголовок -->
+        <header class="bg-slate-800 border-b border-slate-700 h-16 flex items-center justify-between px-4 lg:px-6">
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" onclick="toggleSidebar()" class="lg:hidden p-2 hover:bg-slate-700 rounded-lg">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-comments text-sm"></i>
+                    </div>
+                    <span class="font-bold text-lg hidden sm:block">RealTime Chat</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Статус подключения -->
+                <div id="connectionStatus" class="flex items-center gap-2 px-3 py-1.5 bg-slate-700 rounded-full text-sm">
+                    <span class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></span>
+                    <span class="hidden sm:inline">Подключено</span>
+                </div>
+                
+                <!-- Профиль -->
+                <div class="relative">
+                    <button onclick="toggleProfileMenu()" class="flex items-center gap-2 p-2 hover:bg-slate-700 rounded-lg transition-colors">
+                        <div id="userAvatar" class="w-8 h-8 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center font-semibold text-sm">
+                            U
+                        </div>
+                        <span id="userName" class="hidden sm:block font-medium">User</span>
+                        <i class="fas fa-chevron-down text-xs text-slate-400"></i>
+                    </button>
+                    
+                    <!-- Меню профиля -->
+                    <div id="profileMenu" class="hidden absolute right-0 top-full mt-2 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-xl overflow-hidden z-50">
+                        <div class="p-3 border-b border-slate-700">
+                            <p id="profileEmail" class="text-sm text-slate-400 truncate">user@example.com</p>
+                        </div>
+                        <button onclick="logout()" class="w-full px-4 py-3 text-left hover:bg-slate-700 flex items-center gap-2 text-red-400">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Выйти
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="chat-container flex">
+            <!-- Сайдбар с чатами -->
+            <aside id="sidebar" class="sidebar w-80 bg-slate-800 border-r border-slate-700 flex-shrink-0 flex flex-col fixed lg:static inset-y-0 left-0 z-40 transform -translate-x-full lg:translate-x-0 transition-transform">
+                <!-- Поиск и создание чата -->
+                <div class="p-4 border-b border-slate-700">
+                    <div class="flex gap-2 mb-3">
+                        <div class="relative flex-1">
+                            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="searchChats" oninput="filterChats()" placeholder="Поиск чатов..."
+                                class="w-full bg-slate-700 border-none rounded-lg py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button onclick="showCreateChatModal()" 
+                            class="p-2 bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors" title="Создать чат">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Список чатов -->
+                <div id="chatsList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                    <!-- Чаты будут добавлены через JS -->
+                </div>
+            </aside>
+
+            <!-- Overlay для мобильного -->
+            <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+            <!-- Область сообщений -->
+            <main class="flex-1 flex flex-col bg-slate-900 min-w-0">
+                <!-- Пустое состояние -->
+                <div id="emptyState" class="flex-1 flex items-center justify-center">
+                    <div class="text-center p-8">
+                        <div class="w-24 h-24 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-comments text-4xl text-slate-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-slate-300 mb-2">Выберите чат</h3>
+                        <p class="text-slate-500 mb-4">Или создайте новый, чтобы начать общение</p>
+                        <button onclick="showCreateChatModal()" 
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors inline-flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            Создать чат
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Активный чат -->
+                <div id="activeChat" class="hidden flex-1 flex flex-col">
+                    <!-- Заголовок чата -->
+                    <div id="chatHeader" class="h-16 bg-slate-800 border-b border-slate-700 flex items-center justify-between px-4">
+                        <div class="flex items-center gap-3">
+                            <div id="chatAvatar" class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center font-semibold">
+                                C
+                            </div>
+                            <div>
+                                <h2 id="chatName" class="font-semibold">Название чата</h2>
+                                <p id="chatStatus" class="text-xs text-slate-400">
+                                    <span class="typing-indicator hidden">
+                                        Печатает<span>.</span><span>.</span><span>.</span>
+                                    </span>
+                                    <span class="online-status">Онлайн</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="showChatInfo()" class="p-2 hover:bg-slate-700 rounded-lg transition-colors" title="Информация">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <button onclick="showEditChatModal()" class="p-2 hover:bg-slate-700 rounded-lg transition-colors" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="confirmDeleteChat()" class="p-2 hover:bg-slate-700 rounded-lg transition-colors text-red-400" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Сообщения -->
+                    <div id="messagesArea" class="messages-area flex-1 p-4 space-y-4">
+                        <!-- Сообщения будут добавлены через JS -->
+                    </div>
+
+                    <!-- Форма отправки -->
+                    <div class="p-4 bg-slate-800 border-t border-slate-700">
+                        <form id="messageForm" onsubmit="sendMessage(event)" class="flex gap-2">
+                            <div class="flex-1 relative">
+                                <input type="text" id="messageInput" placeholder="Введите сообщение..." autocomplete="off"
+                                    class="w-full bg-slate-700 border-none rounded-xl py-3 px-4 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button type="button" onclick="toggleEmojiPicker()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300">
+                                    <i class="fas fa-smile"></i>
+                                </button>
+                            </div>
+                            <button type="submit" 
+                                class="px-5 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl transition-colors flex items-center gap-2">
+                                <i class="fas fa-paper-plane"></i>
+                                <span class="hidden sm:inline">Отправить</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания чата -->
+    <div id="createChatModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 rounded-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+                <h3 class="font-semibold text-lg">Создать чат</h3>
+                <button onclick="hideCreateChatModal()" class="p-2 hover:bg-slate-700 rounded-lg">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="createChat(event)" class="p-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Название чата</label>
+                    <input type="text" id="newChatName" required minlength="2"
+                        class="w-full bg-slate-700 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                        placeholder="Например: Рабочий чат">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Описание (опционально)</label>
+                    <textarea id="newChatDescription" rows="3"
+                        class="w-full bg-slate-700 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+                        placeholder="Краткое описание чата"></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hideCreateChatModal()" 
+                        class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-colors">
+                        Отмена
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium transition-colors">
+                        Создать
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования чата -->
+    <div id="editChatModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 rounded-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+                <h3 class="font-semibold text-lg">Редактировать чат</h3>
+                <button onclick="hideEditChatModal()" class="p-2 hover:bg-slate-700 rounded-lg">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="updateChat(event)" class="p-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Название чата</label>
+                    <input type="text" id="editChatName" required minlength="2"
+                        class="w-full bg-slate-700 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Описание</label>
+                    <textarea id="editChatDescription" rows="3"
+                        class="w-full bg-slate-700 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hideEditChatModal()" 
+                        class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-colors">
+                        Отмена
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium transition-colors">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования сообщения -->
+    <div id="editMessageModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 rounded-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+                <h3 class="font-semibold text-lg">Редактировать сообщение</h3>
+                <button onclick="hideEditMessageModal()" class="p-2 hover:bg-slate-700 rounded-lg">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="updateMessage(event)" class="p-4 space-y-4">
+                <div>
+                    <textarea id="editMessageText" required rows="4"
+                        class="w-full bg-slate-700 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hideEditMessageModal()" 
+                        class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-colors">
+                        Отмена
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium transition-colors">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div id="confirmModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 rounded-2xl w-full max-w-sm overflow-hidden fade-in">
+            <div class="p-6 text-center">
+                <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-2xl text-red-500"></i>
+                </div>
+                <h3 id="confirmTitle" class="font-semibold text-lg mb-2">Подтвердите действие</h3>
+                <p id="confirmMessage" class="text-slate-400 mb-6">Вы уверены, что хотите выполнить это действие?</p>
+                <div class="flex gap-3">
+                    <button onclick="hideConfirmModal()" 
+                        class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-colors">
+                        Отмена
+                    </button>
+                    <button id="confirmButton" 
+                        class="flex-1 py-3 bg-red-600 hover:bg-red-500 rounded-xl font-medium transition-colors">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../public/script.js"></script>
+</body>
+</html>
